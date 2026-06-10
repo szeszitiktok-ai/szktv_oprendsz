@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>5 0612 12 02 – Hálózati operációs rendszerek</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f0f2f5;color:#1a1a1a}
+.top-bar{background:#0f1e3d;color:#fff;padding:14px 24px}
+.top-bar h1{font-size:18px;font-weight:700}
+.top-bar p{font-size:13px;opacity:.7;margin-top:2px}
+.wrap{max-width:780px;margin:0 auto;padding:1.5rem 1rem 3rem}
+.sbar{display:flex;gap:10px;margin:1.25rem 0;flex-wrap:wrap;align-items:center}
+.pbar{flex:1;min-width:180px;height:8px;background:#ddd;border-radius:4px}
+.pfill{height:8px;background:#1e5fa8;border-radius:4px;transition:width .4s}
+.pill{font-size:13px;padding:4px 14px;border-radius:20px;font-weight:600;white-space:nowrap}
+.ok{background:#d4edda;color:#1a6b30}.no{background:#f8d7da;color:#8b1a1a}.rem{background:#e2e8f0;color:#3a4a5a}
+.section-title{font-size:15px;font-weight:700;color:#fff;background:#1e5fa8;padding:8px 16px;border-radius:8px;margin:1.5rem 0 1rem;letter-spacing:.3px}
+.card{background:#fff;border:1px solid #dce3ed;border-radius:10px;padding:1.5rem;margin-bottom:1.25rem}
+.qnum{font-size:12px;font-weight:700;color:#1e5fa8;letter-spacing:.5px;margin-bottom:8px;text-transform:uppercase}
+.qtext{font-size:17px;line-height:1.6;margin-bottom:1rem;color:#1a1a1a}
+.opts{display:flex;flex-direction:column;gap:7px}
+.opt{display:flex;align-items:flex-start;gap:12px;padding:13px 16px;border:1.5px solid #dce3ed;border-radius:8px;cursor:pointer;font-size:16px;user-select:none;transition:background .12s}
+.opt:hover:not(.locked){background:#f0f4fb;border-color:#b0c4e0}
+.opt.correct{background:#d4edda;border-color:#3a9e5f;color:#1a5c2a;font-weight:600}
+.opt.wrong{background:#f8d7da;border-color:#d9534f;color:#7a1a1a;font-weight:600}
+.opt.reveal{background:#d4edda;border-color:#3a9e5f;color:#1a5c2a;opacity:.65}
+.oic{font-size:15px;width:22px;flex-shrink:0;text-align:center;margin-top:1px}
+.exp{margin-top:14px;border-radius:8px;overflow:hidden;display:none}
+.exp.show{display:block}
+.exph{padding:10px 16px;font-size:14px;font-weight:700}
+.exp.eok .exph{background:#d4edda;color:#1a5c2a}
+.exp.eno .exph{background:#f8d7da;color:#7a1a1a}
+.expb{padding:12px 16px;font-size:14px;color:#333;line-height:1.75;background:#f7f9fc;border-top:1px solid #dce3ed}
+.expb .ws{margin-top:10px;padding-top:10px;border-top:1px dashed #ccc;font-size:13px;color:#444}
+.result{text-align:center;padding:2.5rem 1.5rem;background:#fff;border:1px solid #dce3ed;border-radius:10px;margin-top:1.5rem;display:none}
+.result h2{font-size:26px;font-weight:700;margin-bottom:10px}
+.result p{color:#555;font-size:16px}
+.rbtn{margin-top:1.5rem;padding:12px 32px;border:1.5px solid #aaa;border-radius:8px;background:transparent;color:#333;cursor:pointer;font-size:15px;font-weight:600}
+.rbtn:hover{background:#f0f0f0}
+</style>
+</head>
+<body>
+<div class="top-bar">
+  <h1>5 0612 12 02 – Informatikai rendszer- és alkalmazás-üzemeltető technikus</h1>
+  <p>III. tesztfeladatsor – Hálózati operációs rendszerek | 30 kérdés | 60 pont</p>
+</div>
+<div class="wrap">
+  <div class="sbar">
+    <div class="pbar"><div class="pfill" id="prog" style="width:0%"></div></div>
+    <span class="pill ok" id="sc-ok">0 helyes</span>
+    <span class="pill no" id="sc-no">0 helytelen</span>
+    <span class="pill rem" id="sc-rem">30 maradt</span>
+  </div>
+  <div id="qlist"></div>
+  <div class="result" id="result">
+    <h2 id="rtitle"></h2><p id="rsub"></p>
+    <button class="rbtn" onclick="restart()">↺ Újrakezdés</button>
+  </div>
+</div>
+<script>
+var SECTIONS=[
+  {title:'🪟 Windows kérdések',from:0,to:14},
+  {title:'🐧 Linux kérdések',from:15,to:29}
+];
+
+var QS=[
+  // ── WINDOWS ──────────────────────────────────────────────────────────────
+  {
+    q:'Melyik parancs segítségével ellenőrizhető a rendszerfájlok épsége?',
+    opts:['chkdsk /f','diskpart','sfc /scannow','dism /cleanup'],ans:2,
+    exp:'Az <code><strong>sfc /scannow</strong></code> (System File Checker) megvizsgálja és automatikusan javítja a sérült Windows rendszerfájlokat a védett fájlok eredeti verzióival.',
+    wrong_exp:'<strong>chkdsk /f:</strong> a lemez fájlrendszeri hibáit javítja (rossz szektorok, elveszett klaszterek) — nem a rendszerfájlokat. <strong>diskpart:</strong> lemezpartíciók kezelése. <strong>dism /cleanup:</strong> a Windows komponenstár takarítása, nem fájlintegritás-ellenőrzés.'
+  },
+  {
+    q:'Melyik felelős Windowsban a lemezek titkosításért?',
+    opts:['EFS','TPM','Defender','BitLocker'],ans:3,
+    exp:'A <strong>BitLocker</strong> a Windows teljes lemezes titkosítási megoldása — az egész kötetet titkosítja, és tipikusan TPM chippel együtt használják a rendszerindítás védelmére.',
+    wrong_exp:'<strong>EFS</strong> (Encrypting File System): fájl- és mappaszintű titkosítás NTFS-en, de nem teljes lemezes. <strong>TPM:</strong> hardveres biztonsági chip, tárolja a BitLocker kulcsát, de maga nem titkosít. <strong>Defender:</strong> vírusvédelmi szoftver, nem titkosító.'
+  },
+  {
+    q:'Melyik eszközzel hozható létre felhasználói fiók az Active Directory-ban?',
+    opts:['Active Directory Users and Computers','Local Users and Groups','Computer Management','DHCP Manager'],ans:0,
+    exp:'Az <strong>Active Directory Users and Computers</strong> (ADUC) az AD-objektumok — felhasználók, csoportok, számítógépek — kezelésének elsődleges grafikus eszköze.',
+    wrong_exp:'<strong>Local Users and Groups:</strong> helyi (nem tartományos) felhasználókat kezel. <strong>Computer Management:</strong> általános rendszerkezelő konzol, de AD-felhasználót nem lehet benne létrehozni. <strong>DHCP Manager:</strong> IP-cím kiosztást kezel, nem AD-t.'
+  },
+  {
+    q:'Melyik Windows Server szerepkör szükséges weboldal hosztolásához?',
+    opts:['IIS','DHCP','Apache','Hyper-V'],ans:0,
+    exp:'Az <strong>IIS</strong> (Internet Information Services) a Microsoft beépített webkiszolgáló szerepköre Windows Serveren — weblapokat, web-appokat lehet rajta hosztolni.',
+    wrong_exp:'<strong>DHCP:</strong> IP-cím kiosztás, nem webhosztolás. <strong>Apache:</strong> nyílt forráskódú webszerver, de nem Windows Server szerepkör, hanem külön szoftver. <strong>Hyper-V:</strong> virtualizációs platform.'
+  },
+  {
+    q:'Mi a SYSVOL mappa szerepe a domain controlleren?',
+    opts:['A rendszer biztonsági mentésének tárolása','Felhasználói profilok tárolása','DNS zónák tárolása','A csoportházirendek és logon script-ek tárolása'],ans:3,
+    exp:'A <strong>SYSVOL</strong> egy megosztott mappa a domain controlleren, amely a csoportházirendek (GPO fájlok) és bejelentkezési szkriptek (logon scripts) tartalmát tárolja, és replikálódik az összes DC között.',
+    wrong_exp:'<strong>Biztonsági mentés:</strong> a Windows Server Backup vagy harmadik féltől való megoldás tárolja. <strong>Felhasználói profilok:</strong> alapértelmezetten a C:\\Users mappában vannak. <strong>DNS zónák:</strong> az AD-integrált DNS zónák az Active Directory adatbázisban tárolódnak.'
+  },
+  {
+    q:'Melyik PowerShell parancs hoz létre új Active Directory felhasználót?',
+    opts:['Add-User','Set-ADUser','New-ADUser','Create-User'],ans:2,
+    exp:'A <code><strong>New-ADUser</strong></code> PowerShell parancsmag az AD DS modul része, és új Active Directory felhasználói fiókot hoz létre a megadott paraméterekkel (név, jelszó, OU stb.).',
+    wrong_exp:'<strong>Add-User / Create-User:</strong> nem létező PowerShell-parancsmagok. <strong>Set-ADUser:</strong> meglévő AD-felhasználó attribútumait módosítja, nem hoz létre újat.'
+  },
+  {
+    q:'Melyik parancs állítja le a Windows-t futtató számítógépet azonnal?',
+    opts:['shutdown /s /t 0','halt','poweroff','init 0'],ans:0,
+    exp:'A <code><strong>shutdown /s /t 0</strong></code> parancs azonnal leállítja a Windowst: <code>/s</code> = leállítás, <code>/t 0</code> = 0 másodperces késleltetés.',
+    wrong_exp:'<strong>halt / poweroff / init 0:</strong> ezek Linux/Unix parancsok — Windowsban nem működnek a parancssorban.'
+  },
+  {
+    q:'Melyik szolgáltatás biztosítja a központi frissítések kezelését?',
+    opts:['Windows Update','WDS','WSUS','ADFS'],ans:2,
+    exp:'A <strong>WSUS</strong> (Windows Server Update Services) lehetővé teszi a Windows-frissítések központi letöltését, jóváhagyását és elosztását a vállalati hálózat gépeire — így a gépek nem az internetről, hanem a belső WSUS-szerverről frissülnek.',
+    wrong_exp:'<strong>Windows Update:</strong> egyedi gépek frissítési szolgáltatása, nem vállalati központi megoldás. <strong>WDS</strong> (Windows Deployment Services): operációs rendszer PXE-alapú telepítésre szolgál. <strong>ADFS:</strong> összevont identitáskezelés (Single Sign-On).'
+  },
+  {
+    q:'Melyik szolgáltatás használható felügyelet nélküli telepítésekhez?',
+    opts:['WDS','WSUS','FSRM','ADFS'],ans:0,
+    exp:'A <strong>WDS</strong> (Windows Deployment Services) lehetővé teszi operációs rendszerek hálózaton keresztüli, automatizált (felügyelet nélküli) telepítését PXE boot segítségével — ideal nagyszámú gép egyszerre való telepítésekor.',
+    wrong_exp:'<strong>WSUS:</strong> frissítések elosztása, nem OS-telepítés. <strong>FSRM</strong> (File Server Resource Manager): fájlkiszolgáló erőforrás-kezelés (kvóták, szűrők). <strong>ADFS:</strong> összevont hitelesítés.'
+  },
+  {
+    q:'Miért fontos a DNS az Active Directory működésében?',
+    opts:['Nem fontos hozzá','Mert ott tárolja a jelszavakat','Mert az AD teljes mértékben a DNS-re támaszkodik','Mert a DHCP helyett használja'],ans:2,
+    exp:'Az <strong>Active Directory teljes mértékben DNS-re épül</strong>: a domain controllerek, szolgáltatások és kliensek DNS SRV rekordokon keresztül találják meg egymást. DNS nélkül a domain-csatlakozás és a kerberos-hitelesítés sem működik.',
+    wrong_exp:'<strong>Jelszavak tárolása:</strong> hamis — a jelszókivonatokat az AD adatbázisa (NTDS.dit) tárolja. <strong>DHCP helyettesítése:</strong> a DNS és DHCP teljesen különböző szerepet tölt be, nem helyettesítik egymást.'
+  },
+  {
+    q:'Mi a GPO célja?',
+    opts:['Hálózati jelszavak kezelése','Felhasználók és számítógépek beállításainak központi kezelése','Kizárólag szoftverek automatikus telepítése','Központi címtár megvalósítása'],ans:1,
+    exp:'A <strong>GPO</strong> (Group Policy Object) segítségével felhasználók és számítógépek beállításait (biztonsági szabályok, szoftvertelepítés, asztali beállítások, szkriptek) lehet központilag, automatikusan alkalmazni tartomány szinten.',
+    wrong_exp:'<strong>Hálózati jelszavak kezelése:</strong> a GPO tud jelszó-szabályzatot beállítani, de ez csak egy kis része a funkcióinak. <strong>Kizárólag szoftvertelepítés:</strong> hamis — sokkal szélesebb körű. <strong>Központi címtár:</strong> ez az Active Directory maga, nem a GPO.'
+  },
+  {
+    q:'Mi a különbség a munkacsoport és a tartomány között?',
+    opts:['A tartományban nem kell jelszavakat használni','A munkacsoportban mindig van egy Domain Controller','A munkacsoport decentralizált, a tartomány központilag menedzselt','A munkacsoport nagy rendszerek esetén ajánlott'],ans:2,
+    exp:'A <strong>munkacsoport</strong> egyenrangú (peer-to-peer) gépek laza csoportja, minden gép saját fiókjait kezeli — decentralizált. A <strong>tartomány</strong> (domain) Domain Controller köré szervezett, ahol az összes fiók, szabályzat és erőforrás központilag menedzselt.',
+    wrong_exp:'<strong>Tartományban nincs jelszó:</strong> hamis — a tartomány erősebb jelszószabályzatot kényszeríthet. <strong>Munkacsoportban DC van:</strong> hamis — DC csak tartományban van. <strong>Munkacsoport nagy rendszerekhez:</strong> hamis — 10-20 gép felett a tartomány kezelhetőbb.'
+  },
+  {
+    q:'Mi a Hyper-V?',
+    opts:['Párhuzamosságot támogató technológia Intel processzorokban','Virtualizációs technológia Windows Server alatt','Titkosítási szolgáltatás','Nyomtatómegosztó szolgáltatás'],ans:1,
+    exp:'A <strong>Hyper-V</strong> Microsoft hypervisor-alapú virtualizációs technológiája, amely Windows Server (és Windows 10/11) alatt virtuális gépek létrehozását és kezelését teszi lehetővé.',
+    wrong_exp:'<strong>Intel párhuzamosság:</strong> ez a Hyper-Threading (HT) technológia neve. <strong>Titkosítás:</strong> BitLocker feladata. <strong>Nyomtatómegosztás:</strong> Print Spooler / Print Server szerepkör.'
+  },
+  {
+    q:'Mi az RDP?',
+    opts:['Router Data Path','Redundant Disk Partition','Remote Desktop Protocol','Remote Domain Policy'],ans:2,
+    exp:'Az <strong>RDP</strong> (Remote Desktop Protocol) Microsoft protokollja, amely grafikus távelérést biztosít Windows gépekhez hálózaton keresztül — alapértelmezett portja 3389.',
+    wrong_exp:'<strong>Router Data Path / Redundant Disk Partition / Remote Domain Policy:</strong> ezek mind kitalált fogalmak, nem létező IT-rövidítések ebben az értelemben.'
+  },
+  {
+    q:'Mi a Windows Server Core előnye?',
+    opts:['Csak grafikus felületet tartalmaz','Nem futtatható fizikai gépen, csak virtuálisan','Kevesebb erőforrást használ, kisebb támadási felület','Több RAM-ot képes kezelni'],ans:2,
+    exp:'A <strong>Windows Server Core</strong> minimális telepítési lehetőség GUI nélkül: kevesebb memóriát és CPU-t fogyaszt, kevesebb szoftver fut rajta → kisebb a potenciális biztonsági rések száma (kisebb támadási felület), és kevesebbet kell frissíteni.',
+    wrong_exp:'<strong>Csak grafikus felület:</strong> épp ellenkezőleg — nincs grafikus felület, csak parancssor/PowerShell. <strong>Csak virtuálisan:</strong> hamis, fizikai szerverre is telepíthető. <strong>Több RAM:</strong> hamis — kevesebb RAM-ot igényel, de nem kezel többet.'
+  },
+
+  // ── LINUX ─────────────────────────────────────────────────────────────────
+  {
+    q:'Az alábbiak közül melyik parancs jeleníti meg a fájl tartalmát oldalanként?',
+    opts:['less','cat','head','nano'],ans:0,
+    exp:'A <code><strong>less</strong></code> parancs oldalanként, görgethetően jeleníti meg a fájl tartalmát — a szóköz lép egyet előre, a <code>q</code> kilép. Nagy fájlok böngészésére ideális.',
+    wrong_exp:'<strong>cat:</strong> a fájl teljes tartalmát egyszerre írja ki, oldalanként nem tagol. <strong>head:</strong> csak az első néhány sort (alapból 10-et) mutatja. <strong>nano:</strong> szövegszerkesztő, nem csak megjelenítő.'
+  },
+  {
+    q:'Melyik szolgáltatás futtatja az Apache webszervert?',
+    opts:['httpd','nginx','apache','www'],ans:0,
+    exp:'Az Apache webszerver démonfolyamatának neve <strong>httpd</strong> (HTTP daemon) — Red Hat/CentOS alapú rendszereken ezzel a névvel fut a szolgáltatás (pl. <code>systemctl start httpd</code>). Debian/Ubuntu rendszereken <code>apache2</code> a neve.',
+    wrong_exp:'<strong>nginx:</strong> egy másik webszerver (nem Apache). <strong>apache:</strong> nem a démon neve. <strong>www:</strong> nem létező Linux-szolgáltatásnév.'
+  },
+  {
+    q:'Melyik konfigurációs fájl tartalmazza az Apache fő beállításait?',
+    opts:['/etc/httpd.conf','/etc/apache/main.conf','/etc/apache2/apache2.conf','/etc/nginx/nginx.conf'],ans:2,
+    exp:'Debian/Ubuntu alapú rendszereken az Apache fő konfigurációs fájlja: <strong>/etc/apache2/apache2.conf</strong>. Red Hat/CentOS rendszereken ez /etc/httpd/conf/httpd.conf.',
+    wrong_exp:'<strong>/etc/httpd.conf:</strong> nem teljes elérési út (Red Hat-en /etc/httpd/conf/httpd.conf). <strong>/etc/apache/main.conf:</strong> nem létező elérési út. <strong>/etc/nginx/nginx.conf:</strong> az nginx webszerver konfigurációja, nem Apache-é.'
+  },
+  {
+    q:'Melyik szolgáltatás felelős fájlmegosztásért Windows felé Linuxon?',
+    opts:['Samba','NFS','DNS','SSH'],ans:0,
+    exp:'A <strong>Samba</strong> az SMB/CIFS protokoll nyílt forráskódú implementációja Linuxon, amely lehetővé teszi a Windows gépekkel való fájl- és nyomtatómegosztást.',
+    wrong_exp:'<strong>NFS</strong> (Network File System): Unix/Linux rendszerek közötti fájlmegosztás. <strong>DNS:</strong> névfeloldás, nem fájlmegosztás. <strong>SSH:</strong> biztonságos távoli bejelentkezés és fájlátvitel (SCP/SFTP), de nem SMB-kompatibilis Windows megosztás.'
+  },
+  {
+    q:'Melyik parancs listázza a cron feladatokat?',
+    opts:['cron -list','crontab -l','list-cron','systemctl cron'],ans:1,
+    exp:'A <code><strong>crontab -l</strong></code> parancs listázza az aktuális felhasználó ütemezett cron feladatait. A <code>crontab -e</code> szerkeszti, a <code>crontab -r</code> törli őket.',
+    wrong_exp:'<strong>cron -list / list-cron:</strong> nem létező parancsok. <strong>systemctl cron:</strong> a systemctl szolgáltatásokat kezel, nem listázza a cron feladatokat (bár a cron démont ezzel lehet indítani/leállítani).'
+  },
+  {
+    q:'Melyik kulcsszó biztosít root jogosultságot ideiglenesen az aktuális parancshoz?',
+    opts:['su','admin','sudo','doasroot'],ans:2,
+    exp:'A <code><strong>sudo</strong></code> (superuser do) lehetővé teszi, hogy egy engedélyezett felhasználó egyetlen parancsot root (vagy más felhasználó) jogosultságával hajtson végre, anélkül hogy teljesen root-ra váltana.',
+    wrong_exp:'<strong>su:</strong> teljesen átvált egy másik felhasználóra (pl. root-ra), nem csak egy parancsra vonatkozik. <strong>admin:</strong> nem Linux parancs. <strong>doasroot:</strong> nem létező parancs (a <code>doas</code> létezik BSD rendszereken, de <code>doasroot</code> nem).'
+  },
+  {
+    q:'Melyik virtualizációs technológia telepíthető Linux operációs rendszerre?',
+    opts:['VMware ESXi','KVM','Hyper-V','Virtual PC'],ans:1,
+    exp:'A <strong>KVM</strong> (Kernel-based Virtual Machine) a Linux kernel beépített hypervisora — közvetlenül a Linux kernelbe épül be, és teljesítményhatékony virtualizációt biztosít. Telepíthető és futtatható Linux hoston.',
+    wrong_exp:'<strong>VMware ESXi:</strong> bare-metal hypervisor, közvetlenül hardverre települ, nem Linux OS-re. <strong>Hyper-V:</strong> Microsoft technológia, Windows Server és Windows 10/11-re való. <strong>Virtual PC:</strong> elavult Microsoft termék, Windowsra való.'
+  },
+  {
+    q:'Melyik parancs frissíti az összes csomagot?',
+    opts:['apt upgrade','apt install','apt refresh','apt update'],ans:0,
+    exp:'Az <code><strong>apt upgrade</strong></code> telepíti az összes elérhető csomag frissítését (a már letöltött csomaglista alapján). Általában előtte <code>apt update</code>-et futtatnak a csomaglista frissítéséhez.',
+    wrong_exp:'<strong>apt install:</strong> egy megadott csomag telepítésére való. <strong>apt refresh:</strong> nem létező apt parancs. <strong>apt update:</strong> csak a csomaglistát (metaadatokat) frissíti, magát a szoftvert nem telepíti.'
+  },
+  {
+    q:'Melyik parancs kapcsolja be az ufw tűzfalat?',
+    opts:['ufw start','ufw enable','ufw up','systemctl ufw'],ans:1,
+    exp:'Az <code><strong>ufw enable</strong></code> bekapcsolja az UFW (Uncomplicated Firewall) tűzfalat, és beállítja, hogy rendszerindításkor automatikusan elinduljon.',
+    wrong_exp:'<strong>ufw start / ufw up:</strong> nem létező ufw parancsok. <strong>systemctl ufw:</strong> a systemctl-lel a <code>ufw</code> szolgáltatást lehet kezelni (<code>systemctl enable ufw</code>), de maga az <code>ufw enable</code> a helyes és megszokott parancs.'
+  },
+  {
+    q:'Melyik parancs tiltja le a 80-as portot ufw alatt?',
+    opts:['ufw block 80','iptables -D 80','ufw deny 80/tcp','firewall-cmd --remove-port80'],ans:2,
+    exp:'Az <code><strong>ufw deny 80/tcp</strong></code> szabályt ad az UFW tűzfalhoz, amely elutasítja a 80-as TCP porton bejövő kapcsolatokat (HTTP forgalom blokkolása).',
+    wrong_exp:'<strong>ufw block 80:</strong> nem érvényes ufw szintaxis (a helyes: deny). <strong>iptables -D 80:</strong> iptables parancs, de helytelen szintaxissal. <strong>firewall-cmd --remove-port80:</strong> firewalld parancs (Red Hat/CentOS), és a szintaxis is hibás (kötőjel hiányzik a port előtt).'
+  },
+  {
+    q:'Melyik parancs mutatja az összes betöltött környezeti változót?',
+    opts:['echo $PATH','printenv PATH','set PATH','env'],ans:3,
+    exp:'Az <code><strong>env</strong></code> parancs (argumentum nélkül) kilistázza az összes aktuálisan beállított környezeti változót és értékeiket.',
+    wrong_exp:'<strong>echo $PATH:</strong> csak a PATH változó értékét írja ki. <strong>printenv PATH:</strong> szintén csak a PATH-t mutatja. <strong>set PATH:</strong> a <code>set</code> shell-változókat és funkciókat listáz, nem csak a környezeti változókat, és a PATH argumentum szűkítené.'
+  },
+  {
+    q:'Melyik fájl állítja be a felhasználó környezeti változóit belépéskor?',
+    opts:['~/.bashrc','/etc/profile','/etc/environment','/etc/shells'],ans:0,
+    exp:'A <code><strong>~/.bashrc</strong></code> az adott felhasználó Bash konfigurációs fájlja, amely minden interaktív shell indításakor lefut, és beállítja a személyes környezeti változókat, aliasokat és függvényeket.',
+    wrong_exp:'<strong>/etc/profile:</strong> rendszerszintű bejelentkezési szkript, minden felhasználóra vonatkozik. <strong>/etc/environment:</strong> rendszerszintű környezeti változók (nem Bash-specifikus). <strong>/etc/shells:</strong> az engedélyezett shell-ek listája, nem konfigurációs fájl.'
+  },
+  {
+    q:'Melyik paranccsal rögzíthető a hálózati forgalom?',
+    opts:['tcpdump','ping -v','netcat','dig'],ans:0,
+    exp:'A <code><strong>tcpdump</strong></code> parancssoros hálózati csomagrögzítő eszköz — az interfészen átmenő csomagokat valós időben rögzíti és megjeleníti, szűrési feltételekkel szűkíthető.',
+    wrong_exp:'<strong>ping -v:</strong> ICMP elérhetőség-tesztelő, nem csomagrögzítő. <strong>netcat (nc):</strong> hálózati kapcsolatok nyitására/tesztelésére való. <strong>dig:</strong> DNS-lekérdezések vizsgálatára való.'
+  },
+  {
+    q:'Melyik parancs mutatja meg a rendszer által tárolt időt Linux alatt?',
+    opts:['time','date','uptime','clock'],ans:1,
+    exp:'A <code><strong>date</strong></code> parancs megjeleníti (és beállíthatja) a rendszer aktuális dátumát és idejét.',
+    wrong_exp:'<strong>time:</strong> egy parancs végrehajtási idejét méri (pl. <code>time ls</code>). <strong>uptime:</strong> megmutatja, mióta fut a rendszer és az átlagos terhelést, de nem a pontos dátumot/időt. <strong>clock:</strong> a hardveróra kezelésére való (régebbi parancs), de a <code>date</code> a megszokott.'
+  },
+  {
+    q:'Melyik parancs másolja a nyilvános kulcsot egy távoli szerverre?',
+    opts:['ssh-copy-id user@host','scp id_rsa.pub user@host:/etc/ssh/','cat id_rsa.pub >> ~/.ssh/authorized_keys','ssh -i id_rsa.pub'],ans:0,
+    exp:'Az <code><strong>ssh-copy-id user@host</strong></code> a legegyszerűbb és legbiztonságosabb módja a nyilvános SSH-kulcs másolásának: automatikusan hozzáfűzi a kulcsot a célszerver <code>~/.ssh/authorized_keys</code> fájljához, és a jogosultságokat is helyesen állítja be.',
+    wrong_exp:'<strong>scp id_rsa.pub ...:/etc/ssh/:</strong> helytelen célkönyvtár — az authorized_keys a felhasználó home mappájában van, nem /etc/ssh/-ban. <strong>cat >> ~/.ssh/authorized_keys:</strong> ez helyi másolást végez, nem távolira. <strong>ssh -i id_rsa.pub:</strong> a <code>-i</code> kapcsolóval privát kulcsot kell megadni, nem nyilvánosat, és ez hitelesítésre való, nem másolásra.'
+  }
+];
+
+var answered=new Array(QS.length).fill(false);
+var scores=new Array(QS.length).fill(null);
+
+function updScore(){
+  var ok=scores.filter(function(s){return s===true;}).length;
+  var no=scores.filter(function(s){return s===false;}).length;
+  var rem=QS.length-ok-no;
+  document.getElementById('sc-ok').textContent=ok+' helyes';
+  document.getElementById('sc-no').textContent=no+' helytelen';
+  document.getElementById('sc-rem').textContent=rem+' maradt';
+  document.getElementById('prog').style.width=((ok+no)/QS.length*100)+'%';
+  if(ok+no===QS.length){
+    var r=document.getElementById('result');r.style.display='block';
+    var pct=Math.round(ok/QS.length*100),title,sub;
+    if(pct>=90){title='🎉 Kiváló! '+ok+'/30';sub='Szinte hibátlan — gratulálunk!';}
+    else if(pct>=70){title='👍 Jó munka! '+ok+'/30';sub='Szilárd tudás, érdemes átismételni a hibásakat.';}
+    else if(pct>=50){title='😊 Megfelelt: '+ok+'/30';sub='Az alapok megvannak, de van fejlődési lehetőség.';}
+    else{title='📚 '+ok+'/30 — Még tanulni kell!';sub='Nézd át a magyarázatokat és próbáld újra!';}
+    document.getElementById('rtitle').textContent=title;
+    document.getElementById('rsub').textContent=sub;
+    r.scrollIntoView({behavior:'smooth',block:'center'});
+  }
+}
+
+function showExp(qi,isOk){
+  var q=QS[qi],d=document.getElementById('exp-'+qi);
+  d.className='exp show '+(isOk?'eok':'eno');
+  var body=isOk?q.exp:q.wrong_exp+'<div class="ws">💡 <strong>Helyes válasz:</strong> '+q.exp+'</div>';
+  if(isOk&&q.wrong_exp)body+='<div class="ws"><strong>Miért tévesek a többi válaszok?</strong><br><br>'+q.wrong_exp+'</div>';
+  d.innerHTML='<div class="exph">'+(isOk?'✓ Helyes!':'✗ Helytelen')+'</div><div class="expb">'+body+'</div>';
+}
+
+function chkSingle(qi,oi){
+  if(answered[qi])return;
+  answered[qi]=true;
+  var q=QS[qi],opts=document.getElementById('opts-'+qi).querySelectorAll('.opt');
+  opts.forEach(function(o){o.classList.add('locked');});
+  var ok=oi===q.ans;
+  opts[oi].classList.add(ok?'correct':'wrong');
+  opts[oi].querySelector('.oic').textContent=ok?'✓':'✗';
+  if(!ok){opts[q.ans].classList.add('reveal');opts[q.ans].querySelector('.oic').textContent='✓';}
+  scores[qi]=ok;showExp(qi,ok);updScore();
+}
+
+function render(){
+  var list=document.getElementById('qlist');
+  list.innerHTML='';
+  QS.forEach(function(q,qi){
+    // section header
+    SECTIONS.forEach(function(s){
+      if(s.from===qi){
+        var h=document.createElement('div');
+        h.className='section-title';
+        h.textContent=s.title;
+        list.appendChild(h);
+      }
+    });
+    var card=document.createElement('div');
+    card.className='card';
+    var inner='<div class="qnum">'+(qi+1)+'. kérdés</div>';
+    inner+='<div class="qtext">'+q.q+'</div>';
+    inner+='<div class="opts" id="opts-'+qi+'">';
+    q.opts.forEach(function(o,oi){
+      var letter=String.fromCharCode(97+oi);
+      inner+='<div class="opt" onclick="chkSingle('+qi+','+oi+')" id="opt-'+qi+'-'+oi+'"><span class="oic">'+letter+')</span><span>'+o+'</span></div>';
+    });
+    inner+='</div><div class="exp" id="exp-'+qi+'"></div>';
+    card.innerHTML=inner;
+    list.appendChild(card);
+  });
+}
+
+function restart(){
+  answered=new Array(QS.length).fill(false);
+  scores=new Array(QS.length).fill(null);
+  document.getElementById('result').style.display='none';
+  updScore();render();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+render();updScore();
+</script>
+</body>
+</html>
